@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Celestial Eye — OWASP Web Security Reconnaissance &amp; Vulnerability Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 4L30 9V17.5C30 24.8 24.9 30.8 18 32.5C11.1 30.8 6 24.8 6 17.5V9L18 4Z" stroke="#38bdf8" stroke-width="2" fill="#0d1b33"/>
+            <path d="M10 18C12.2 14.3 15 12.8 18 12.8C21 12.8 23.8 14.3 26 18C23.8 21.7 21 23.2 18 23.2C15 23.2 12.2 21.7 10 18Z" stroke="#7dd3fc" stroke-width="1.8"/>
+            <circle cx="18" cy="18" r="2.7" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Celestial Eye</h1>
+          <p class="subtitle">OWASP Based Web Security Reconnaissance &amp; Vulnerability Analysis System</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span id="javaStatusBadge" class="status-pill">Checking analyzer engine...</span>
+        <span class="status-pill neutral">Authorized &amp; Educational Use Only</span>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Scan Control Panel -->
+      <section class="panel scan-config-panel">
+        <div class="panel-header">
+          <h2>Target Configuration &amp; Scan Scope</h2>
+          <button type="button" id="useDemoBtn" class="btn-ghost">Use Local Demo Target</button>
+        </div>
+
+        <form id="scanForm">
+          <div class="url-row">
+            <div class="input-wrap">
+              <label for="targetUrl" class="sr-only">Target Website URL</label>
+              <input
+                type="text"
+                id="targetUrl"
+                name="targetUrl"
+                placeholder="https://example.com or http://127.0.0.1:5000/demo-target"
+                autocomplete="off"
+                required
+              >
+            </div>
+            <button type="submit" id="startScanBtn" class="btn-primary">
+              <span>Launch Security Scan</span>
+            </button>
+          </div>
+
+          <div class="modules-grid">
+            <label class="toggle-chip">
+              <input type="checkbox" id="optUrl" checked>
+              <span>URL &amp; Parameter Hygiene</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="optHeaders" checked>
+              <span>Security Headers &amp; CORS</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="optCookies" checked>
+              <span>Cookie Security Flags</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="optSsl" checked>
+              <span>SSL / TLS Inspection</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="optSurface" checked>
+              <span>Passive Form &amp; Surface Audit</span>
+            </label>
+          </div>
+
+          <div class="consent-row">
+            <label class="consent-label">
+              <input type="checkbox" id="authorizedCheck" required>
+              <span>I confirm I own or have explicit authorization to assess the target URL for defensive/educational testing.</span>
+            </label>
+            <div id="formError" class="error-banner" hidden></div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Live Progress & Telemetry Console -->
+      <section class="panel telemetry-panel">
+        <div class="panel-header">
+          <h2>Real-Time Scan Telemetry</h2>
+          <div class="telemetry-actions">
+            <span id="scanIdLabel" class="mono-tag">No active scan</span>
+            <a id="downloadReportBtn" class="btn-secondary disabled" href="#" aria-disabled="true">Download HTML Report</a>
+          </div>
+        </div>
+
+        <div class="progress-meta">
+          <span id="phaseLabel">Ready to initiate assessment.</span>
+          <span id="progressPct" class="mono-tag">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div id="telemetryLog" class="terminal-log" aria-live="polite">
+          <div class="log-line muted">[system] Enter a target URL or click "Use Local Demo Target" to begin.</div>
+        </div>
+      </section>
+
+      <!-- Summary KPI Strip -->
+      <section class="kpi-strip">
+        <div class="kpi-card score-card">
+          <span class="kpi-label">Posture Score</span>
+          <strong id="kpiScore" class="kpi-value">--</strong>
+          <small class="kpi-sub">out of 100</small>
+        </div>
+        <button type="button" class="kpi-card sev-filter" data-sev="Critical">
+          <span class="kpi-label">Critical</span>
+          <strong id="kpiCritical" class="kpi-value sev-critical">0</strong>
+        </button>
+        <button type="button" class="kpi-card sev-filter" data-sev="High">
+          <span class="kpi-label">High</span>
+          <strong id="kpiHigh" class="kpi-value sev-high">0</strong>
+        </button>
+        <button type="button" class="kpi-card sev-filter" data-sev="Medium">
+          <span class="kpi-label">Medium</span>
+          <strong id="kpiMedium" class="kpi-value sev-medium">0</strong>
+        </button>
+        <button type="button" class="kpi-card sev-filter" data-sev="Low">
+          <span class="kpi-label">Low</span>
+          <strong id="kpiLow" class="kpi-value sev-low">0</strong>
+        </button>
+        <button type="button" class="kpi-card sev-filter" data-sev="Info">
+          <span class="kpi-label">Info</span>
+          <strong id="kpiInfo" class="kpi-value sev-info">0</strong>
+        </button>
+      </section>
+
+      <!-- Detailed Analysis Tabs -->
+      <section class="panel results-panel">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="findingsTab">Findings &amp; Remediation</button>
+          <button type="button" class="tab-btn" data-tab="urlTab">URL Anatomy</button>
+          <button type="button" class="tab-btn" data-tab="headersTab">Headers &amp; Disclosures</button>
+          <button type="button" class="tab-btn" data-tab="cookiesSslTab">Cookies &amp; SSL/TLS</button>
+          <button type="button" class="tab-btn" data-tab="historyTab">Scan History</button>
+        </div>
+
+        <!-- Tab 1: Findings -->
+        <div id="findingsTab" class="tab-content active">
+          <div class="filter-bar">
+            <input type="text" id="findingsSearch" placeholder="Filter findings by title, OWASP category, or module...">
+            <select id="severityFilter">
+              <option value="ALL">All Severities</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+              <option value="Info">Info</option>
+            </select>
+          </div>
+          <div id="findingsContainer" class="findings-list">
+            <div class="empty-state">Run a scan to inspect OWASP security findings and remediation steps.</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: URL Anatomy -->
+        <div id="urlTab" class="tab-content">
+          <div id="urlAnatomyContainer" class="anatomy-grid">
+            <div class="empty-state">URL structural breakdown (protocol, domain, port, path, query parameters, fragment) will appear here.</div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Security Headers -->
+        <div id="headersTab" class="tab-content">
+          <div class="two-col">
+            <div>
+              <h3 class="subhead">OWASP Security Headers Matrix</h3>
+              <table class="data-table">
+                <thead>
+                  <tr><th>Header</th><th>Status</th><th>Observed Value</th></tr>
+                </thead>
+                <tbody id="headersTableBody">
+                  <tr><td colspan="3" class="muted">No header scan data yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3 class="subhead">Information Disclosure Headers</h3>
+              <table class="data-table">
+                <thead>
+                  <tr><th>Header</th><th>Exposed Value</th></tr>
+                </thead>
+                <tbody id="disclosureTableBody">
+                  <tr><td colspan="2" class="muted">No disclosure scan data yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Cookies & SSL/TLS -->
+        <div id="cookiesSslTab" class="tab-content">
+          <div class="two-col">
+            <div>
+              <h3 class="subhead">Cookie Security Attributes</h3>
+              <table class="data-table">
+                <thead>
+                  <tr><th>Cookie</th><th>Secure</th><th>HttpOnly</th><th>SameSite</th></tr>
+                </thead>
+                <tbody id="cookiesTableBody">
+                  <tr><td colspan="4" class="muted">No cookie data yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3 class="subhead">SSL / TLS Configuration</h3>
+              <table class="data-table">
+                <tbody id="tlsTableBody">
+                  <tr><td class="muted">No TLS inspection data yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Scan History -->
+        <div id="historyTab" class="tab-content">
+          <table class="data-table">
+            <thead>
+              <tr><th>Scan ID</th><th>Target URL</th><th>Status</th><th>Score</th><th>Findings</th><th>Started (UTC)</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr><td colspan="7" class="muted">No scan sessions recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Celestial Eye · B.Sc. Cyber Security Project (Group 11 · BMCCA)</span>
+      <span>Built with Python (Flask + Requests), Java Header Analyzer, HTML, CSS &amp; JavaScript</span>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
